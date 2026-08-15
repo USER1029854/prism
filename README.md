@@ -39,8 +39,9 @@ and you would conclude "immutable, fixed supply, no admin, safe." The two things
    - Hook `owner()` is **renounced** (`0x0`); the only privileged function, `seed()`, is spent.
    - The migration vault's only privileged action, `setToken`, is **spent and locked**
      (`tokenFinal = true`), and the vault has **no sweep** — its 742 PRISM is trustlessly locked.
-   - The LP position is held by the hook itself with **zero approvals**, so the pool's liquidity
-     cannot be pulled by any external party.
+   - The hook's own seeded LP position (`#356052`) is held by the hook itself with **zero approvals**,
+     and the hook has no code path to transfer it or remove its liquidity, so **Prism's principal is
+     permanently locked** (external LPs' own liquidity remains theirs to withdraw — see §7).
    - There is **no minter**, **no pause**, **no config switch**, and **no exemption-setter** — the
      exclusion set is fixed in code.
 
@@ -193,10 +194,33 @@ so the next step knows exactly where its own vision stops:
 | 4 | **One unverified ERC-20 spender** `0xf9280799c85d376e0425f6fb38e4a674e8bedb56` (61 holder approvals) | A router/MEV contract of unknown source | Low — it is a *holder-granted* approval; it can only move the approving holders' own PRISM, never the protocol's. Bytecode-only until someone verifies it |
 | 5 | **Aggregator behind a proxy** `0x4313c378…` (`TransparentUpgradeableProxy` → impl `0xa6f8059c…`), approved by some holders | Its own admin could upgrade the implementation | Low — same as #4: a holder-granted approval; the proxy's admin affects only users who approved *it*, not PRISM or the pool |
 | 6 | **The deployer key `0xfe76…f110` still exists** (an EOA) | A single private key that once held full control | Its on-chain powers are **spent** (owner renounced, `setToken` locked). It can trade/LP like anyone, but controls nothing over PRISM. Worth noting only because the key is not destroyed |
-| 7 | **Systemic Uniswap governance** (PoolManager owner timelock + protocolFeeController) | Ability to switch on a ≤0.1% protocol fee on this pool | Bounded and systemic (applies to every v4 pool); currently 0. Cannot mint or drain PRISM |
+| 7 | **Systemic Uniswap governance** (PoolManager owner timelock `0x1a9C…35BC` + protocolFeeController `0x89A5…51dB`) | Ability to switch on a ≤0.1% protocol fee on this pool | Bounded and systemic (applies to every v4 pool); currently 0. Cannot mint or drain PRISM |
+| 8 | **Migration merkle-tree contents not enumerated** | A distribution-fairness question — the tree could over-allocate or route to insiders | Bounded entirely by the vault's own reserve (742.40 PRISM unclaimed); cannot reach pool funds, the locked LP, or other holders. `merkleRoot` is immutable and `setToken` is dead |
+| 9 | **"Spectrum buy-and-burn" is a negative finding** (no dedicated privileged contract found) | An off-chain keeper/unlisted contract doing the buy-and-burn | Even if one exists it would only be a holder-level swapper: the token grants no minter/exemption role, so it cannot be a protocol authority |
 
-*(An adversarial completeness pass is running against this map; any additional blind spot it surfaces
-will be appended here.)*
+### Independent completeness pass — outcome
+An adversarial critic re-ran the reality layer from scratch and returned **`mapComplete: true` — no
+contract or authority able to mint, move, or drain PRISM or the locked LP was left un-mapped.** It
+independently re-confirmed on-chain: the codehashes above, `owner()=0x0` (renounced), `seeded=true`,
+migration `tokenFinal=true` / `token=hook` (`setToken` permanently dead), the hook address encoding
+exactly `beforeInitialize|afterSwap` (`0x2040`) and no other callback, and — decisively — that **the
+hook has no source path that transfers the position NFT or decreases its liquidity by a nonzero
+amount** (its only `modifyLiquidities` calls are the spent seed-mint and `pokeFees` with a hardcoded
+`liquidity = 0`), so the hook's *principal* is immovable at the code level. Two refinements it added
+are worth carrying forward:
+
+- **Scope of "LP locked":** it is the **hook's own seeded position `#356052`** (58.06e18) that is
+  permanently locked — *not* the whole pool. The ~130e18 of external-LP liquidity is freely
+  withdrawable by those LPs, and swap-driven reserves/price move normally. Only Prism's principal is
+  locked; pool depth is not.
+- **Permit2→POSM allowance:** its safety is not merely asserted — POSM's codehash matches the official
+  canonical deployment, whose `_pay` binds the payer to `_msgSender()`, and actual exposure is further
+  bounded by the hook's *live* PRISM balance (~13.25), not the 4454 allowance ceiling. (An audit should
+  still re-walk `_pay` for the exact deployed POSM version rather than inherit the assumption.)
+
+*(Read-only note: Uniswap v4 `StateView` `0x7ffe…97227` appears only in the reading tooling for this
+report; it is a permissionless view with no authority over any pool and is not a dependency of the
+target.)*
 
 ---
 
