@@ -1,0 +1,102 @@
+{
+  "_comment": "Live on-chain reality for the PRISM (PrismHookV2) graph. Ethereum mainnet (chainid 1). Snapshot near block ~25,761,600 on 2026-08-15. Code describes intent; this file records reality.",
+  "target": {
+    "name": "PrismHookV2",
+    "address": "0xcf4d29f14cc585ddd1167f956092852af844e040",
+    "chain": "ethereum-mainnet",
+    "verified": true,
+    "proxy": false,
+    "compiler": "v0.8.26+commit.8a97fa7a",
+    "evmVersion": "cancun",
+    "codehash": "0x94910515f43af85349075ea378961d0b6e50e0d745c6728cfacfee4d6b0394ec",
+    "deployer_eoa": "0xfe76f05a01163e5c90329a0d1a2c8e389fd0f110",
+    "create2_factory": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+    "creation_block": 25646557,
+    "hook_permission_flags": "0x2040 (beforeInitialize + afterSwap) — matches getHookPermissions and the address low bits",
+    "owner": "0x0000000000000000000000000000000000000000 (RENOUNCED at block 25646631)",
+    "seeded": true,
+    "forfeitNextCollection": false,
+    "totalShares": 3844,
+    "hookPositionTokenId": 356052,
+    "globalTickLower": -887200,
+    "globalTickUpper": 44800,
+    "accFeesPerShareETH": "2496162870007441572608687096",
+    "accFeesPerSharePRISM": "20399073174790541643375454400",
+    "totalSupply_PRISM": "5000.0",
+    "balances_PRISM": {
+      "hook_self": "13.250465639628104762",
+      "migration_vault": "742.403850415848700236",
+      "burn_sink_0xdEaD": "8.700357063646321919",
+      "poolManager_pool_reserve": "200.610315109914422374"
+    },
+    "eth_balance_hook": "3.151512395579732137",
+    "erc20_approvals_by_hook": [
+      {"spender": "0x000000000022D473030F116dDEE9F6B43aC78BA3 (Permit2)", "value": "type(uint256).max", "note": "only approval the hook itself grants"}
+    ]
+  },
+  "downstream": {
+    "v4_PoolManager": {
+      "address": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+      "verified_name": "PoolManager", "proxy": false, "canonical": true,
+      "codehash": "0x785f1014552b7ce7d5fb7d0c970ca60edee94fd00425d7ca21609acac7ce1293",
+      "owner": "0x1a9C8182C09F50C8318d769245beA52c32BE35BC (Uniswap Governance Timelock)",
+      "protocolFeeController": "0x89A5D5bF00a27D55c02951E49078a5C5771051dB",
+      "pool_protocolFee_current": 0
+    },
+    "v4_PositionManager_POSM": {
+      "address": "0xbD216513d74C8cf14cf4747E6AaA6420Ff64ee9e",
+      "verified_name": "PositionManager", "proxy": false, "canonical": true,
+      "codehash": "0x77e36c08b19959a30dde46dec9abe6208e371ff2f56884a56fe1e1a53615528b",
+      "holds_hook_LP_nft": 356052
+    },
+    "Permit2": {
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "verified_name": "Permit2", "proxy": false, "canonical": true,
+      "codehash": "0xc67d1657868aa5146eaf24fb879fb1fdec3d2d493b3683a61c9c2f4fb2851131",
+      "standing_allowance": {"owner": "hook", "token": "PRISM", "spender": "POSM", "amount_PRISM": "4454.677055888032075335", "expiration": "281474976710655 (type(uint48).max)", "nonce": 0}
+    },
+    "PrismMirror": {
+      "address": "0xC1E66f065eE0960e2eE4E1d7C1B3b48A9972bacC",
+      "verified_name": "PrismMirror", "proxy": false,
+      "codehash": "0xe9e54db66bd5e21a4af2a9882ef7f4dc7346cba5ab90e26ac281c612e726c456",
+      "hook_backref": "0xCf4d29f14Cc585DDd1167F956092852AF844e040 (== target)",
+      "erc721_name": "Prism-LP", "erc721_symbol": "PRISM-LP", "totalSupply": 3844
+    },
+    "PrismMigration_vault": {
+      "address": "0xdF0A7EC235Fb104E5B3e7426DA7709186A809d47",
+      "verified_name": "PrismMigration", "proxy": false,
+      "codehash": "0x74a125b5aa7fd0c70e6bf9e5df259577f3149b19ef2814585137ea1f6c58c256",
+      "merkleRoot": "0x2cd60218d3f802a855996dbcbf7db5db860f88c541468c7601e02e627d33e12f",
+      "deployer": "0xfE76f05A01163E5c90329A0d1A2c8e389Fd0f110",
+      "token": "0xCf4d29f14Cc585DDd1167F956092852AF844e040 (== target)",
+      "tokenFinal": true,
+      "has_sweep": false,
+      "note": "Only privileged action setToken() is deployer-only and already spent (tokenFinal=true). Unclaimed 742.4 PRISM trustlessly locked; claims permissionless, funds always to the rightful snapshot account."
+    },
+    "PrismArt": "inlined internal library (compiled into target; no separate address)",
+    "BURN_SINK": "0x000000000000000000000000000000000000dEaD (inert)"
+  },
+  "pool": {
+    "poolId": "0x30850e19afc43b95e41b1fe35185762b4b631e63d07e91b0300c6e0c8cbf7146",
+    "currency0": "0x0000000000000000000000000000000000000000 (native ETH)",
+    "currency1": "0xCf4d29f14Cc585DDd1167F956092852AF844e040 (PRISM = hook)",
+    "fee": 10000,
+    "tickSpacing": 200,
+    "hooks": "0xCf4d29f14Cc585DDd1167F956092852AF844e040 (target)",
+    "slot0": {"sqrtPriceX96": "134274965306562296072825624353", "tick": 10551, "protocolFee": 0, "lpFee": 10000},
+    "active_liquidity": "188434288815072508780",
+    "hook_position_356052": {"owner": "target (hook)", "getApproved": "0x0", "operatorApprovalsByHook": 0, "liquidity": "58060767042176831420"},
+    "reserves": {"PRISM_authoritative": "200.61", "ETH": "not isolatable via balanceOf (v4 singleton holds 46362 ETH across all pools)"},
+    "external_lp_present": true
+  },
+  "upstream_authority": {
+    "hook_owner": "RENOUNCED (0x0) — no live admin, seed() spent, contract immutable",
+    "deployer_eoa": "0xfe76f05a01163e5c90329a0d1a2c8e389fd0f110 (EOA, single key) — powers spent: ownership renounced; migration setToken locked",
+    "migration_setToken": "deployer-only, one-shot, already spent (tokenFinal=true); no sweep",
+    "permit2_to_posm": "standing allowance exercisable only by canonical POSM on the hook's own instruction",
+    "uniswap_governance": "PoolManager owner (timelock 0x1a9C…35BC) + protocolFeeController (0x89A5D5bF…) may set <=0.1% protocol fee on this pool; currently 0. Systemic v4 authority, not PRISM-specific. Cannot mint/drain PRISM.",
+    "minter": "NONE (fixed 5000 supply, no post-construction mint)",
+    "pause_or_config_switch": "NONE",
+    "exemption_setter": "NONE (_isExcluded set fixed in code)"
+  }
+}
